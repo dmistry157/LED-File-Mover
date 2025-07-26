@@ -1,0 +1,32 @@
+# Environment variables
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# JSON progress files
+led_mover_progress.json
+move_mapping_log.json
+archived_folders_mover_log.json
+failed_moves_report.json
+*.tmp
+
+# Log files
+*.log
+
+# Excel files (keep mapping files but ignore generated reports)
+*_Error_*.xlsx
+*_Analysis_*.xlsx
+*_Test_*.xlsx
+Improved_Error_Test_*.xlsx
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
