@@ -7,10 +7,11 @@ __pycache__/
 *$py.class
 
 # JSON progress files
-led_mover_progress.json
-move_mapping_log.json
-archived_folders_mover_log.json
+moved_files_database.json
+move_audit_trail.json
+archived_folders_registry.json
 failed_moves_report.json
+migration_plan_*.json
 *.tmp
 
 # Log files
@@ -21,6 +22,9 @@ failed_moves_report.json
 *_Analysis_*.xlsx
 *_Test_*.xlsx
 Improved_Error_Test_*.xlsx
+LEDFileMover_Logs_*.xlsx
+*_Excel_*.xlsx
+PRODUCTION_Documents_Plan_*.xlsx
 
 # macOS
 .DS_Store

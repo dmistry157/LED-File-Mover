@@ -38,7 +38,7 @@ CLIENT_SECRET = os.getenv("CLIENT_SECRET")
 # SharePoint sites - USING TEST SITE FOR QA TESTING
 SOURCE_SITE = "ledconnection2015.sharepoint.com"
 SOURCE_SITE_PATH = "/sites/LEDDocuments"  # TEST SITE - Contains ERROR_TEST_SAMPLE.pdf
-SOURCE_FOLDER = "Shared Documents"  # Default SharePoint document library
+SOURCE_FOLDER = ""  # Root of the drive for LEDDocuments
 DEST_SITE = "ledconnection2015.sharepoint.com"
 DEST_SITE_PATH = "/sites/DhilenTestProjectPage"
 
@@ -70,10 +70,17 @@ class LEDFileMover:
         self.folders_archived_this_session = 0
         
         # Persistent storage files
-        self.moved_files_db = "led_mover_progress.json"
+        self.moved_files_db = "moved_files_database.json"
         self.failed_moves_report = "failed_moves_report.json"
-        self.archived_folders_log = "archived_folders_mover_log.json"
-        self.move_mapping_log = "move_mapping_log.json"
+        self.archived_folders_log = "archived_folders_registry.json"
+        self.move_mapping_log = "move_audit_trail.json"
+        
+        # Thread safety locks for shared data structures
+        self.moved_files_lock = threading.Lock()
+        self.failed_moves_lock = threading.Lock()
+        self.archived_folders_lock = threading.Lock()
+        self.move_mappings_lock = threading.Lock()
+        self.session_stats_lock = threading.Lock()
         
         # Load existing progress
         self.moved_files = self.load_moved_files()
@@ -106,8 +113,8 @@ class LEDFileMover:
         try:
             df = pd.read_excel(self.mapping_file_path)
             for _, row in df.iterrows():
-                source_folder = row['Source Folder'].strip()
-                dest_folder = row['Destination Folder'].strip()
+                source_folder = row['Current Folder (LED Main - 2019)'].strip()
+                dest_folder = row['Destination'].strip()
                 self.folder_mapping[source_folder] = dest_folder
         except Exception as e:
             self.logger.error(f"Error loading folder mapping: {e}")
@@ -151,7 +158,7 @@ class LEDFileMover:
                 return False
             
             # Get source drive ID
-            source_url = f"https://graph.microsoft.com/v1.0/sites/{SOURCE_SITE}{SOURCE_SITE_PATH}/drive"
+            source_url = f"https://graph.microsoft.com/v1.0/sites/{SOURCE_SITE}:{SOURCE_SITE_PATH}:/drive"
             response = self.make_graph_request(source_url)
             if response and response.status_code == 200:
                 self.source_drive_id = response.json()["id"]
@@ -160,7 +167,7 @@ class LEDFileMover:
                 return False
             
             # Get destination drive ID
-            dest_url = f"https://graph.microsoft.com/v1.0/sites/{DEST_SITE}{DEST_SITE_PATH}/drive"
+            dest_url = f"https://graph.microsoft.com/v1.0/sites/{DEST_SITE}:{DEST_SITE_PATH}:/drive"
             response = self.make_graph_request(dest_url)
             if response and response.status_code == 200:
                 self.dest_drive_id = response.json()["id"]
@@ -421,7 +428,7 @@ class LEDFileMover:
         self.logger.info(f"🔍 Starting MOVE with granular archive detection: {source_folder} -> {dest_folder}")
         
         # Step 1: Check if entire top-level folder should be archived
-        source_path = f"{SOURCE_FOLDER}/{source_folder}"
+        source_path = source_folder if not SOURCE_FOLDER else f"{SOURCE_FOLDER}/{source_folder}"
         is_archived, archive_reason = self.is_folder_archived(source_path)
         
         if is_archived:
@@ -434,19 +441,22 @@ class LEDFileMover:
                 "timestamp": datetime.now().isoformat()
             }
             
-            if "archived_folders" not in self.archived_folders:
-                self.archived_folders["archived_folders"] = []
+            with self.archived_folders_lock:
+                if "archived_folders" not in self.archived_folders:
+                    self.archived_folders["archived_folders"] = []
+                
+                self.archived_folders["archived_folders"].append(archived_entry)
+                
+                # Update summary  
+                self.archived_folders["summary"] = {
+                    "total_archived": len(self.archived_folders["archived_folders"]),
+                    "last_updated": datetime.now().isoformat(),
+                    "archive_threshold_date": self.archive_threshold_date.isoformat(),
+                    "folders_archived_this_session": self.folders_archived_this_session + 1
+                }
             
-            self.archived_folders["archived_folders"].append(archived_entry)
-            self.folders_archived_this_session += 1
-            
-            # Update summary
-            self.archived_folders["summary"] = {
-                "total_archived": len(self.archived_folders["archived_folders"]),
-                "last_updated": datetime.now().isoformat(),
-                "archive_threshold_date": self.archive_threshold_date.isoformat(),
-                "folders_archived_this_session": self.folders_archived_this_session
-            }
+            with self.session_stats_lock:
+                self.folders_archived_this_session += 1
             
             # Log move mapping for archived folder
             self.log_move_mapping(
@@ -504,11 +514,14 @@ class LEDFileMover:
                         "type": "granular_subfolder_archive"
                     }
                     
-                    if "archived_folders" not in self.archived_folders:
-                        self.archived_folders["archived_folders"] = []
+                    with self.archived_folders_lock:
+                        if "archived_folders" not in self.archived_folders:
+                            self.archived_folders["archived_folders"] = []
+                        
+                        self.archived_folders["archived_folders"].append(archived_entry)
                     
-                    self.archived_folders["archived_folders"].append(archived_entry)
-                    self.folders_archived_this_session += 1
+                    with self.session_stats_lock:
+                        self.folders_archived_this_session += 1
                     
                     self.logger.info(f"📁 ARCHIVED SUBFOLDER: {folder_display_name} - All {len(all_files_in_folder)} files older than 2 years")
                     return 0, 0  # No files moved from archived folder
@@ -650,7 +663,8 @@ class LEDFileMover:
                     if success:
                         success_count += 1
                         self.mark_file_moved(file_info, dest_path, "success")
-                        self.files_moved_this_session += 1
+                        with self.session_stats_lock:
+                            self.files_moved_this_session += 1
                         self.logger.info(f"✅ MOVED: {file_info['name']}")
                     else:
                         error_count += 1
@@ -679,15 +693,16 @@ class LEDFileMover:
     def mark_file_moved(self, file_info, dest_path, status):
         """Mark file as moved"""
         file_id = file_info['id']
-        self.moved_files[file_id] = {
-            'file_name': file_info['name'],
-            'source_path': file_info['path'],
-            'dest_path': dest_path,
-            'status': status,
-            'moved_timestamp': datetime.now().isoformat(),
-            'file_size': file_info.get('size', 0),
-            'last_modified': file_info.get('last_modified')
-        }
+        with self.moved_files_lock:
+            self.moved_files[file_id] = {
+                'file_name': file_info['name'],
+                'source_path': file_info['path'],
+                'dest_path': dest_path,
+                'status': status,
+                'moved_timestamp': datetime.now().isoformat(),
+                'file_size': file_info.get('size', 0),
+                'last_modified': file_info.get('last_modified')
+            }
     
     def is_file_moved(self, file_info):
         """Check if file already moved"""
@@ -852,16 +867,17 @@ class LEDFileMover:
         if additional_info:
             mapping_entry["additional_info"] = additional_info
         
-        if "move_mappings" not in self.move_mappings:
-            self.move_mappings["move_mappings"] = []
-        
-        self.move_mappings["move_mappings"].append(mapping_entry)
-        
-        # Update summary
-        self.move_mappings["summary"] = {
-            "total_mappings": len(self.move_mappings["move_mappings"]),
-            "last_updated": datetime.now().isoformat()
-        }
+        with self.move_mappings_lock:
+            if "move_mappings" not in self.move_mappings:
+                self.move_mappings["move_mappings"] = []
+            
+            self.move_mappings["move_mappings"].append(mapping_entry)
+            
+            # Update summary
+            self.move_mappings["summary"] = {
+                "total_mappings": len(self.move_mappings["move_mappings"]),
+                "last_updated": datetime.now().isoformat()
+            }
     
     def save_all_progress(self):
         """Save all progress files"""
@@ -966,9 +982,9 @@ def main():
     
     print(f"\n📁 Move Log Files:")
     print(f"   - Operation log: led_file_mover.log")
-    print(f"   - Progress tracking: led_mover_progress.json")
-    print(f"   - Move mappings: move_mapping_log.json")
-    print(f"   - Archived folders: archived_folders_mover_log.json")
+    print(f"   - Progress tracking: moved_files_database.json")
+    print(f"   - Move mappings: move_audit_trail.json")
+    print(f"   - Archived folders: archived_folders_registry.json")
     print(f"   - Failed moves: failed_moves_report.json")
     
     print(f"\n🎯 Ready to process {len(mover.folder_mapping)} folders with TRUE MOVE operations")
@@ -1002,8 +1018,20 @@ def main():
         
         print(f"\\n📁 Check log files for detailed results:")
         print(f"   - Operation log: led_file_mover.log")
-        print(f"   - Move mappings: move_mapping_log.json")
-        print(f"   - Archived folders: archived_folders_mover_log.json")
+        print(f"   - Move mappings: move_audit_trail.json")
+        print(f"   - Archived folders: archived_folders_registry.json")
+        
+        # Auto-generate Excel version for team review
+        print(f"\\n📊 Generating Excel version for team review...")
+        try:
+            from excel_log_converter import ExcelLogConverter
+            converter = ExcelLogConverter()
+            excel_file = converter.convert_led_file_mover_logs()
+            print(f"✅ Excel logs created: {excel_file}")
+            print(f"📋 Excel file contains human-readable sheets for team review")
+        except Exception as e:
+            print(f"⚠️ Excel conversion error: {e}")
+            print(f"💡 Run 'python3 excel_log_converter.py' manually if needed")
         
     except KeyboardInterrupt:
         print(f"\n⏸️ Operation paused by user")
