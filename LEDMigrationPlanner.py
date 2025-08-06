@@ -405,23 +405,31 @@ class LEDMigrationPlanner:
                     return
             
             # STEP 2: This folder is active, plan to process contents
-            if not relative_path:  # Top-level folder
-                folder_action = {
-                    "type": "folder", 
-                    "name": source_folder_name,
-                    "source_path": current_folder_path,
-                    "dest_path": dest_base_folder,
-                    "action": "process_contents",
-                    "archived": False,
-                    "archive_reason": None,
-                    "contains_files": self.count_immediate_files(current_folder_path),
-                    "contains_subfolders": self.count_immediate_subfolders(current_folder_path)
-                }
-                
-                with self.migration_actions_lock:
-                    self.migration_actions.append(folder_action)
-                with self.plan_stats_lock:
-                    self.plan_stats["folders_processed"] += 1
+            # Create folder entry for ALL folders (top-level and nested)
+            folder_display_name = f"{source_folder_name}/{relative_path}" if relative_path else source_folder_name
+            folder_dest_path = f"{dest_base_folder}/{relative_path}" if relative_path else dest_base_folder
+            
+            immediate_file_count = self.count_immediate_files(current_folder_path)
+            immediate_subfolder_count = self.count_immediate_subfolders(current_folder_path)
+            
+            folder_action = {
+                "type": "folder", 
+                "name": folder_display_name,
+                "source_path": current_folder_path,
+                "dest_path": folder_dest_path,
+                "action": "process_contents",
+                "archived": False,
+                "archive_reason": None,
+                "contains_files": immediate_file_count,
+                "contains_subfolders": immediate_subfolder_count,
+                "folder_depth": len(relative_path.split('/')) if relative_path else 0,
+                "is_empty_folder": immediate_file_count == 0 and immediate_subfolder_count == 0
+            }
+            
+            with self.migration_actions_lock:
+                self.migration_actions.append(folder_action)
+            with self.plan_stats_lock:
+                self.plan_stats["folders_processed"] += 1
             
             # STEP 3: Plan to move immediate files
             immediate_files, immediate_subfolders = self.get_immediate_folder_contents(current_folder_path)
