@@ -172,6 +172,15 @@ class LEDSnapshotCopier:
 
     def ensure_folder_exists(self, folder_path):
         """Ensure folder path exists in destination, maintaining exact structure"""
+        # Handle root level (empty path) - always exists
+        if not folder_path or folder_path.strip() == "":
+            return True
+            
+        # Clean folder path
+        folder_path = folder_path.strip('/')
+        if not folder_path:
+            return True
+            
         if folder_path in self.existing_folders_cache:
             return True
         
@@ -184,7 +193,10 @@ class LEDSnapshotCopier:
             return True
         
         # Create folder path (create parent folders if needed)
-        path_parts = folder_path.split('/')
+        path_parts = [part for part in folder_path.split('/') if part.strip()]
+        if not path_parts:
+            return True
+            
         current_path = ""
         
         for part in path_parts:
@@ -243,6 +255,11 @@ class LEDSnapshotCopier:
         if dest_file_path in self.processed_files_cache:
             return True
         
+        # Clean file path
+        dest_file_path = dest_file_path.strip('/')
+        if not dest_file_path:
+            return False
+            
         check_url = f"https://graph.microsoft.com/v1.0/drives/{self.dest_drive_id}/root:/{dest_file_path}"
         response = self.make_graph_request(check_url)
         
@@ -256,8 +273,16 @@ class LEDSnapshotCopier:
         """Copy a single file maintaining exact structure"""
         try:
             file_name = file_info['name']
-            source_file_path = f"{source_folder_path}/{file_name}"
-            dest_file_path = f"{dest_folder_path}/{file_name}"
+            # Handle root level paths properly
+            if source_folder_path:
+                source_file_path = f"{source_folder_path}/{file_name}"
+            else:
+                source_file_path = file_name
+                
+            if dest_folder_path:
+                dest_file_path = f"{dest_folder_path}/{file_name}"
+            else:
+                dest_file_path = file_name
             file_size = file_info.get('size', 0)
             last_modified = file_info.get('lastModifiedDateTime', '')
             
@@ -290,13 +315,23 @@ class LEDSnapshotCopier:
             copy_url = f"https://graph.microsoft.com/v1.0/drives/{self.source_drive_id}/items/{source_file_id}/copy"
             
             # Find parent folder ID for destination
-            parent_url = f"https://graph.microsoft.com/v1.0/drives/{self.dest_drive_id}/root:/{dest_folder_path}"
-            parent_response = self.make_graph_request(parent_url)
-            
-            if not parent_response or parent_response.status_code != 200:
-                raise Exception(f"Failed to get destination parent folder: {dest_folder_path}")
-            
-            parent_id = parent_response.json()['id']
+            if dest_folder_path:
+                parent_url = f"https://graph.microsoft.com/v1.0/drives/{self.dest_drive_id}/root:/{dest_folder_path}"
+                parent_response = self.make_graph_request(parent_url)
+                
+                if not parent_response or parent_response.status_code != 200:
+                    raise Exception(f"Failed to get destination parent folder: {dest_folder_path}")
+                
+                parent_id = parent_response.json()['id']
+            else:
+                # For root level, get the root folder ID
+                root_url = f"https://graph.microsoft.com/v1.0/drives/{self.dest_drive_id}/root"
+                root_response = self.make_graph_request(root_url)
+                
+                if not root_response or root_response.status_code != 200:
+                    raise Exception("Failed to get destination root folder")
+                
+                parent_id = root_response.json()['id']
             
             copy_data = {
                 "parentReference": {
@@ -433,8 +468,16 @@ class LEDSnapshotCopier:
             # Recursively process subfolders
             for subfolder in subfolders:
                 subfolder_name = subfolder['name']
-                new_source_path = f"{source_folder_path}/{subfolder_name}"
-                new_dest_path = f"{dest_folder_path}/{subfolder_name}"
+                # Handle root level paths properly
+                if source_folder_path:
+                    new_source_path = f"{source_folder_path}/{subfolder_name}"
+                else:
+                    new_source_path = subfolder_name
+                    
+                if dest_folder_path:
+                    new_dest_path = f"{dest_folder_path}/{subfolder_name}"
+                else:
+                    new_dest_path = subfolder_name
                 
                 # Recursive call to maintain exact structure
                 self.copy_folder_recursive(new_source_path, new_dest_path)
@@ -579,10 +622,15 @@ def main():
     print(f"   Target Folder: {DEST_FOLDER}")
     print(f"   Source: {SOURCE_SITE}{SOURCE_SITE_PATH}/{SOURCE_FOLDER}")
     
-    confirm = input(f"\n⚠️  This will copy ALL files to the destination. Continue? (y/N): ")
-    if confirm.lower() != 'y':
-        print("❌ Snapshot backup cancelled")
-        return
+    # Auto-confirm for background execution
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == '--auto-confirm':
+        print("✅ Auto-confirmed for background execution")
+    else:
+        confirm = input(f"\n⚠️  This will copy ALL files to the destination. Continue? (y/N): ")
+        if confirm.lower() != 'y':
+            print("❌ Snapshot backup cancelled")
+            return
     
     # Create snapshot copier and run backup
     copier = LEDSnapshotCopier()

@@ -561,10 +561,17 @@ class LEDMigrationPlanner:
     def get_files_in_folder_with_dates(self, folder_path):
         """Get all files recursively with modification dates"""
         files = []
-        return self._get_files_recursive_with_dates(folder_path, files)
+        visited_folders = set()
+        return self._get_files_recursive_with_dates(folder_path, files, visited_folders)
     
-    def _get_files_recursive_with_dates(self, current_path, files):
-        """Recursively get all files with dates"""
+    def _get_files_recursive_with_dates(self, current_path, files, visited_folders):
+        """Recursively get all files with dates - WITH COMPLETION TRACKING"""
+        # Prevent infinite loops with completion tracking
+        if current_path in visited_folders:
+            return files
+            
+        visited_folders.add(current_path)
+        
         if current_path:
             url = f"https://graph.microsoft.com/v1.0/drives/{self.source_drive_id}/root:/{current_path}:/children?$top=1000"
         else:
@@ -582,7 +589,7 @@ class LEDMigrationPlanner:
             for item in items:
                 if 'folder' in item:
                     folder_path = f"{current_path}/{item['name']}" if current_path else item['name']
-                    self._get_files_recursive_with_dates(folder_path, files)
+                    self._get_files_recursive_with_dates(folder_path, files, visited_folders)
                 else:
                     item_path = f"{current_path}/{item['name']}" if current_path else item['name']
                     file_info = {
@@ -724,7 +731,7 @@ def main():
     
     # Initialize the planner with Excel mapping
     print("\n🔧 Initializing LED Migration Planner (PRODUCTION MODE)...")
-    mapping_file = "/Users/dhilen/Documents/Coding/LED File Copier/Onedrive folder mapping.xlsx"
+    mapping_file = "Onedrive folder mapping.xlsx"
     planner = LEDMigrationPlanner(mapping_file)
     
     # Authenticate
