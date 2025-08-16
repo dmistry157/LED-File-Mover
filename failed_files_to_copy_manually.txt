@@ -1,0 +1,145 @@
+Failed Files to Copy Manually (Full Paths)
+==================================================
+
+Copy these files manually from source SharePoint to destination:
+Source: ledconnection2015.sharepoint.com/sites/Documents
+Destination: ledconnection2015.sharepoint.com/sites/Documents-Snapshot-20250806
+
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Windham ME/Installation Coordination Folder/Bridge 33 Wrangleboro A-01-Section 3.pdf
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/2. Post-Installation - Jan 2023/JPEG (1)/DJI_0080.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/2. Post-Installation - Jan 2023/JPEG (1)/DJI_0136.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/2. Post-Installation - Jan 2023/JPEG (1)/DJI_0266.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/2. Post-Installation - Jan 2023/JPEG (1)/DJI_0428.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/2. Post-Installation - Jan 2023/JPEG (1)/DJI_0505 (2).JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/2. Post-Installation - Jan 2023/JPEG (1)/DJI_0588 (2).JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/2. Post-Installation - Jan 2023/JPEG (1)/DJI_0722 (2).JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/2. Post-Installation - Jan 2023/JPEG (1)/DJI_0723.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/2. Post-Installation - Jan 2023/JPEG (1)/DJI_0751 (2).JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/2. Post-Installation - Jan 2023/JPEG (1)/DJI_0978.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/Edits/DJI_0365.jpg
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/Edits/DJI_0702.jpg
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 1/DJI_0056.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 1/DJI_0057-MOAC10LEDCOD007.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 1/DJI_0070.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 2/DJI_0135-MOAC10LEDCOD007.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 2/DJI_0167.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 3/DJI_0366 (2).JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 4/DJI_0366.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 4/DJI_0386 (2)-MOAC10LEDCOD007.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 4/DJI_0405 (2)-MOAC10LEDCOD007.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 4/DJI_0425.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 5/DJI_0426.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 6/DJI_0580-MOAC10LEDCOD007.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 7/DJI_0722.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 8/DJI_0869.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 9/DJI_0870-MOAC10LEDCOD007.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/JPEG/Batch 9/DJI_0988.JPG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/RAW/Batch 2 Raw/DJI_0172.DNG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Drone Photos/3. Post-Installation - June 2023/RAW/Batch 2 Raw/DJI_0216.DNG
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Bridge33/Wrangleboro-LED-XPS13-MM/Please_DocuSign_20220603_LED_Connection_LED_Signed.pdf
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Kroger/A Kroger Columbus/Kroger 538  (1045 Hill Rd. North Pickerington  Ohio)/AUDIT/Typical decoritive wall-canopy sconce 100w MH.jpg
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Kroger/A Kroger Columbus/Kroger 538  (1045 Hill Rd. North Pickerington  Ohio)/Kroger 538  (1045 Hill Rd. North Pickerington  Ohio) Project Narrative.pptx
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Kroger/A R&R Install Review/Completed Fab Form Kroger Smiths 409.pdf
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Kroger/Archived/J537/Kroger J537 Rolla/Kroger J537 Poles +/Audit/20220303_190858126_iOS.jpg
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/Lapko Residence/20191010  QT1763_Mandalay Bay & Delano_SPI Pixel-Chasing LED Neon.pdf
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/MGM Resorts International/Northfield Park Racetrack/20220902  Fixture Aiming Schematic_Northfield Park Racetrack - 09-21.pdf
+LED Main - 2019/2022 Estimating/2022 Awarded Projects/MGM Resorts International/Northfield Park Racetrack/Northfield I01.pdf
+LED Main - 2019/2022 Estimating/CUSTOMERS/ARCHIVE MATERIAL SUPPLY/Access Solutions/2022 Project Narrative Template.pptx
+LED Main - 2019/2022 Estimating/CUSTOMERS/Bridge 33/Bridge 33/10. Great Northern Shopping Plaza Site Lighting/Install drawings/20230815  NRG HUNTERS_PROPOSAL GENERATOR _B33_Highland Grove_DESIGN A04.xlsx
+LED Main - 2019/2022 Estimating/CUSTOMERS/Design Template/Kroger Design Template/IES Files/Optimus/Optimus Type IV/3000K/LC-SLOT-230-L5-40-TY04.pdf
+LED Main - 2019/2022 Estimating/CUSTOMERS/Helix Electric/Helix Electric - North Virginia Industrial Park/O&M North Virginia Industrial Park/WARRANTY/EXITS - ezxteuspecsheet DONT USE.pdf
+LED Main - 2019/2022 Estimating/CUSTOMERS/Helix Electric/LED-HLX-2614 v1-Esserman Residence Remodel/BID DOCUMENTS/2022 Project Narrative Template.pptx
+LED Main - 2019/2022 Estimating/CUSTOMERS/Helix Electric/LED-HLX-2705 v1-CC NEVADA APARTMENT (LOMPA RANCH)/SPEC SHEETS/2022 Project Narrative Template.pptx
+LED Main - 2019/2022 Estimating/CUSTOMERS/JTM/JTM Bakeries (Tenex)/ies/IES/Warehouse/High bazy Lighting/HBL2 W/JTM Bakery -  B01.pdf
+LED Main - 2019/2022 Estimating/CUSTOMERS/LF HARRIS AND CO., INC/4. LED-LFHC-2667 v2-CCW Suite 110/INTAKE MEETING FORM/2022 Project Narrative Template.pptx
+LED Main - 2019/2022 Estimating/CUSTOMERS/LIRA ELECTRIC/NRG-LIRA-2642v2-Park MGM CO Intake Draft/INTAKE MEETING FORM/2022 Project Narrative Template.pptx
+LED Main - 2019/2022 Estimating/CUSTOMERS/LIRA ELECTRIC/NRG-LIRA-2642v2-Park MGM CO Intake Draft/INTAKE MEETING FORM/LED-LEC-2726v1-Odyssey Group LambAlto FAB.xlsx
+LED Main - 2019/2022 Estimating/CUSTOMERS/Litchy Electric LLC/LED-LEC-2756v1-Odyssey Group Lamb & Alto W1 Adder/QUOTE LED-LEC-2726-v2Odyssey Group Lamb & Alto .pdf
+LED Main - 2019/2022 Estimating/CUSTOMERS/Litchy Electric LLC/LED-LEC-2756v1-Odyssey Group Lamb & Alto W1 Adder/SIGNED QUOTE LED-LEC-2726-v2Odyssey Group Lamb & Alto .pdf
+LED Main - 2019/2022 Estimating/CUSTOMERS/MGM Resorts Int'l/Bellagio Tower Room Remodels/3227A106-DF94-4A21-8AC3-5DC17F02BE56.jpeg
+LED Main - 2019/2022 Estimating/CUSTOMERS/MGM Resorts Int'l/Four Seasons Suites Remodel/Specifications/F--Unknown/F-3114P-Dining-Chair-@-Dining_Rev_0.pdf
+LED Main - 2019/2022 Estimating/CUSTOMERS/MGM Resorts Int'l/Four Seasons Suites Remodel/Specifications/F--Unknown/F-3117-TV-Credenza-@-Living-Room_Rev_1.pdf
+LED Main - 2019/2022 Estimating/CUSTOMERS/MGM Resorts Int'l/Four Seasons Suites Remodel/Specifications/F--Unknown/F-3143-TV-Unit-@-Bedroom_Rev_1.pdf
+LED Main - 2019/2022 Estimating/CUSTOMERS/MGM Resorts Int'l/Four Seasons Suites Remodel/Specifications/LF-Unknown/LF-3113-Existing-ADA-Electric-Mirror-W-TV---Right-Facing_Rev_1.pdf
+LED Main - 2019/2022 Estimating/CUSTOMERS/MGM Resorts Int'l/NRG-MGM-1827v2-Water Wall Redesign/ORDER INFORMATION/NYNY 18.jpg
+LED Main - 2019/2022 Estimating/CUSTOMERS/MGM Resorts Int'l/Water Club @ Borgata/DESIGN/IES FILES/LC-MEGA-1200W-50-120.IES
+LED Main - 2019/2022 Estimating/CUSTOMERS/NRG Hunters/Howard Lane Garages/CUT SHEET/IES Files TT24-DM-XXW 2x4ft wattage selectable 30w-40w-50w.zip
+LED Main - 2019/2022 Estimating/CUSTOMERS/Northeast Electrical/LED-NEE-1407 v10-Raynham Park - LED Neon/BID DOCUMENTS/Raynham Park Counts Update Final.xlsx
+LED Main - 2019/2022 Estimating/CUSTOMERS/Rosendin Electric, Inc/340118 - Outdoor LED/2022 Project Narrative Template.pptx
+LED Main - 2019/2022 Estimating/CUSTOMERS/Sant Electric/Dr. Cherrington Dental Clinic/LED-SEGS-2768 v2-SEG Extra Panels - Intake Meeting Form.xlsx
+LED Main - 2019/2022 Estimating/CUSTOMERS/Sant Electric/Dr. Cherrington Dental Clinic/LED_Connection_LLC.NRG002768.v2.6.pdf
+LED Main - 2019/2022 Estimating/CUSTOMERS/Sant Electric/Dr. Cherrington Dental Clinic/Purchase Order_PO13409_1696020137641.pdf
+LED Main - 2019/2022 Estimating/CUSTOMERS/Walmart/Remote Driver Box Design/Audit/Update 1/dxf2DB0.bmp
+LED Main - 2019/Accounting/Forms and Docs/Bill of Sale_Helix_Evora 10.21.21.docx
+LED Main - 2019/Accounting/Forms and Docs/CREDIT CARD AUTHORIZATION FORM.docx
+LED Main - 2019/Accounting/Forms and Docs/CREDIT CARD AUTHORIZATION FORM.pdf
+LED Main - 2019/Accounting/Forms and Docs/Chart of Accounts/LED Connection, LLC Wire Transfer Info _ 11.3.21.pdf
+LED Main - 2019/Accounting/Forms and Docs/Chart of Accounts/fw8ben.pdf
+LED Main - 2019/Accounting/Forms and Docs/Chart of Accounts/fw8bene.pdf
+LED Main - 2019/Accounting/Forms and Docs/Credit Reference Form.docx
+LED Main - 2019/Accounting/Forms and Docs/Customer Information-Credit Application.pdf
+LED Main - 2019/Accounting/Forms and Docs/Discount Lighting/LED WIre Transfer Info_updated 11.3.21.docx
+LED Main - 2019/Accounting/Forms and Docs/Discount Lighting/WIRE REQUEST FORM.docx
+LED Main - 2019/Accounting/Forms and Docs/Form 1096.pdf
+LED Main - 2019/Accounting/Forms and Docs/Form 1099 INT Format.docx
+LED Main - 2019/Accounting/Forms and Docs/f1099msc_20.pdf
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/148/Approved+Controls+Submittals+-+2022-02-21.pdf
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/244/Scan_20220620_3.png
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/265/Image+(1098).jpg
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/276/Project+Ticket#20821HelixElectricInvoicing+--+has+been+updated.eml
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/288/Image+(767).jpg
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/135/Project+Ticket#11142LightOnBVWarehousing+&+Shipping+--+has+been+updated (1).eml
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/150/LED_Connec.LC000904.v2.18.pdf
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/168/Image+(486).jpg
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/171/Project+Ticket#12932HelixElectricMaxlite+PO++--+has+been+updated.eml
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/171/Project+Ticket#12932HelixElectricMaxlite+PO+20701+--+has+been+updated (1).eml
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/180/LED_Connec.LC001020.v1.5.pdf
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/180/Speakeasy+Cent.pdf
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/214/Project+Ticket#15185KrogerFinalize+BOM+--+has+been+updated (2).eml
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/214/Project+Ticket#20213HelixElectriciTEMS+NEEDED+5.25.22+--+has+been+updated (2).eml
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/216/Project+Ticket#20213HelixElectriciTEMS+NEEDED+5.25.22+--+has+been+updated.eml
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/216/Project+Ticket#21590HelixElectricItems+needed+6.24.22+--+has+been+updated.eml
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/218/LED_Connec.LC000251.v1.9.pdf
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/343/New folder/59/Project+Ticket#22995SkyMesaLeasingItems+needed+8.3.22+--+has+been+updated.eml
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/550/Scan_20230207 5.png
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/559/Project+Ticket#4136HelixElectricProject+Communication+--+has+been+updated (3).eml
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/595/Image+(1318).jpg
+LED Main - 2019/ConnectWIse Today/Connectwise Downloads - 09.29.23/Closed projects/82/Project+Ticket#18849HelixElectricDeliver+to+jobsite++--+has+been+updated.eml
+LED Main - 2019/Inventory/2021 Awarded Projects/FWP Pool/FWP/20210915141922.jpg
+LED Main - 2019/Inventory/2021 Awarded Projects/FWP Pool/St. George/St George FWP Walkdown/StGeorge 20211011 (4).JPG
+LED Main - 2019/Inventory/2021 Awarded Projects/FWP Pool/St. George/St George FWP Walkdown/StGeorge 20211011 (41).JPG
+LED Main - 2019/Inventory/2021 Awarded Projects/Helix Electric/Evora/EVORA (Helix)/2021-03-26 - H2S Las Vegas_ARCH Permit set 2.pdf
+LED Main - 2019/Inventory/2021 Awarded Projects/MGM Resorts International/BOH Audits/MGM Grand Egress/MGMLV 12-13624-018 Exiting_Hakkasan/00000002.TIF
+LED Main - 2019/Inventory/2021 Awarded Projects/MGM Resorts International/BOH Audits/MGM Grand Egress/Mansion/MGMLV  12-8615-07 Life Safety Hakkassan.TIF
+LED Main - 2019/Inventory/2021 Awarded Projects/Scott Yancey/Vault Room RGBW Tape/50W HPS Wallpack 2.jpg
+LED Main - 2019/Jobs/!!Outtake forms/2025/03-March 25/FM-00360-OR BILLABLE CO - signed.pdf
+LED Main - 2019/Jobs/!!Outtake forms/Completed - for filing/LED-OVDV-4368 v1-Wallpack Positano Apt..xlsx
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!2018 Snap Bids/20181204  Quote_Helix_Brenntag Pacific.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!2018 Snap Bids/20181205  VE_Helix_Cardenas 38 V2.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!2019 Snap Bids/!1 - Bid Jobs/162 - Ethel M Renovation/12-23-16/Fox 5 Bid updated - 4-19-17.xlsm
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!2019 Snap Bids/!1 - Bid Jobs/371 - Steam Boat Apartments - Helix - 07-18-17/UHG 2nd Floor Renovation Bid.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!2019 Snap Bids/!1 - Bid Jobs/376 - UHG 2nd Floor Renovation - Helix - 07-20-17/NV Skilled Nursing Bid - Mojave.xlsm
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!2019 Snap Bids/!1 - Bid Jobs/380 - UMC Dining Room Lounge Remodel - Helix - 07-25-17/Copy of UMC Dining Room Lounge Remodel Bid - Revised 07-26-17.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!2019 Snap Bids/!1 - Bid Jobs/382 - UMC Physician's Lounge Remodel - Mojave - 07-25-17/UMC Doctor's Lounge - Legacy Bid.xlsm
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!2019 Snap Bids/!1 - Bid Jobs/416- Caldera Wealth Management - Interior/Petco Shell Building - Mojave Bid.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!2019 Snap Bids/!1 - Bid Jobs/543 - North Las Vegas VGT Terminal - Mojave 171016/Building 3028-DESKTOP-TM3SNJP.xlsm
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!2019 Snap Bids/!1 - Bid Jobs/Lost Bids/157 - Shanghai Plaza, China Town/GLVAR Bid.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!2019 Snap Bids/!1 - Bid Jobs/Lost Bids/92- Desert Lumber/Bid/Railroad Hotel.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!AA TBD Multi Contractor Projects/Able Electric/20210114  PROJECT WORKBOOK_Able Electric_Odyssey Industrial Tier 1.xlsx
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!BES/!Archived 4-9-2019/906 - MGM Bellagio  - Buffet/led_neon_f21_series_spec_sheet.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!Boyd Gaming/Sams Town/2018-Approved-Architectural-Selection-List.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!CCSD/Vendor Approval/LED Connection Product Catalog/Lightspeed Series UFO Highbay/.ies Files/LC-HBOB-150W-170-50-90D.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!CCSD/Vendor Approval/LED Connection Product Catalog/Triproof Strip Series/Photometric Testing Reports/LC-UDL-8-12W.IES
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!CCSD/Vendor Approval/LED Connection Product Catalog/Utility Strip Series/.ies Files/LC-ST-4FT-40-S-40K-MV.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!CKS Packaging/20210204  Quote #5769 EUROPEAN FITNESS - Interior wall mural - A01.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!DSI Warehouse/DSI Warehouse/16291-AC2-REV6.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!Longevity Sports Center/Longevity RMA/IMG_4147.JPG
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!Red Rock Window Cleaning/NVE App Docs/Lamp RFP.xlsx
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!Ridgline EM warehouse_files/main.979adbd0.css
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!Ridgline EM warehouse_files/walkme_lib_20210805-110459-74f61972-dd19b31f.js.download
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!UMC/20190812  UMC_Internal Review.xlsx
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!VIRGIN/20211104_4831-2_Payback Analysis_Optimus vs Existing GE @ $0.07kWH.pdf
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!Walmart/Walmart RFP - MML24 (3-21-24)/Legal/Walmart RFP MML24 - Lighting RFP (Incomplete).xlsx
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!Walmart/Walmart RFP - MML24 (3-21-24)/Spec Sheets/Mexico/MX-0004 - List A-4 (Back-lit)/LC SPEC SHEET_6in Round Slim Downlight_MX-0009.pptx
+LED Main - 2019/Jobs/!ARCHIVE/!ARCHIVE (EXISTING FOLDERS )/!Walmart/Walmart RFP - MML24 (3-21-24)/Spec Sheets/wetransfer_documents-required_2024-03-25_1000/Documents required/List A - 21 & 28 &  List B - 5 & 6 & 32  LED Shoebox light/Quotation for  Full Cutoff Wall Pack.xlsx
+Las Vegas Site walks/2021 Solar Area Lighting Options.pdf
