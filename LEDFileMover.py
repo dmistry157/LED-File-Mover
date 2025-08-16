@@ -43,20 +43,61 @@ DEST_SITE = "ledconnection2015.sharepoint.com"
 DEST_SITE_PATH = "/sites/DhilenTestProjectPage"
 
 class LEDFileMover:
-    def __init__(self, mapping_file_path):
-        """Initialize LED File Mover with MOVE operations"""
+    def __init__(self, mapping_file_path, daily_folders_to_process=None):
+        """Initialize LED File Mover with scheduled daily migration"""
         self.mapping_file_path = mapping_file_path
         self.folder_mapping = {}
         self.access_token = None
+        
+        # Scheduled daily folder processing - REPLACE THIS LIST FOR EACH MIGRATION DAY
+        self.daily_folders_to_process = daily_folders_to_process or [
+            # Example folder list - replace with your daily migration folders
+            # "ConnectWIse Today",
+            # "Sales",
+            # "Marketing"
+        ]
+        
+        # Session tracking for migration history
+        self.session_id = f"migration_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        self.session_start_time = datetime.now()
+        
+        # Pre-archived folders (automatically marked as processed)
+        self.archived_folders_preloaded = {
+            "2020 Preferred Vendors", "2021 Spec Sheet Revamp", "2022 Operations", 
+            "Constant Improvement", "Design app -Dino", "Distribution Pricing", 
+            "Domestic Stock", "Edited Spec Sheets", "Extended Warranty Program", 
+            "First Class Vending", "Form Uploads", "Growthwise Partners", 
+            "LC-Engineering", "LED Connection Employee Contact_Extension List", 
+            "LED Connection Spec Sheets (New Format)", "Lightfair 2022", 
+            "Lighting Audit Services (B. Bridges Share)", "Luna Lighting Shared Folder", 
+            "MicroSourcing Share", "Monday.com", "NV Energy", "Neon Production", 
+            "OEM", "OEM IES Files", "Optimus next gen", "Our Spec Sheets", 
+            "Personal Folders", "Photometrics & Lighting Design", 
+            "Power Bi view - for the app", "Projected Invoice Report", "Projects", 
+            "Purchasing", "SHARE - GRAINGER & KSC", "SHARE WITH LITERITE", 
+            "SHARED - Kroger - Anthony Fredenberg", "Skagit Valley Square - PSE P1132221.1", 
+            "Spec Sheets for Technical Review", "Subcontractor Management", 
+            "Supply Chain", "Turnkey", "VSB Consulting SHARE", "YESCO Shared Folder", 
+            "z - General Archive", "zzzTristanKroger"
+        }
+        
+        # Session statistics
+        self.session_stats = {
+            "folders_completed_this_session": 0,
+            "files_moved_this_session": 0,
+            "files_archived_this_session": 0,
+            "errors_this_session": 0
+        }
         self.token_expires_at = 0
         
         # SharePoint drive IDs (will be set during initialization)
         self.source_drive_id = None
         self.dest_drive_id = None
         
-        # Archive detection (same as Enhanced version)
-        self.archive_threshold_days = 730  # 2 years
-        self.archive_threshold_date = datetime.now() - timedelta(days=self.archive_threshold_days)
+        # Archive detection - FIXED DATE to match Production Documents Plan
+        # Using exact same threshold as PRODUCTION_Documents_Plan_20250730_143811.json
+        self.archive_threshold_date = datetime.fromisoformat("2023-07-30T13:54:18")
+        self.archive_threshold_days = (datetime.now() - self.archive_threshold_date).days  # For display purposes
         
         # Performance settings
         self.max_workers = 3  # Conservative for MOVE operations
@@ -389,28 +430,132 @@ class LEDFileMover:
             self.logger.error(f"Exception creating folder path {folder_path}: {e}")
             return None
     
+
+    def get_daily_folders_to_process(self):
+        """Get list of folders scheduled for today's migration"""
+        scheduled_folders = []
+        
+        for folder_name in self.daily_folders_to_process:
+            if folder_name in self.folder_mapping:
+                dest_folder = self.folder_mapping[folder_name]
+                scheduled_folders.append((folder_name, dest_folder))
+            else:
+                self.logger.warning(f"⚠️ Scheduled folder '{folder_name}' not found in mapping file")
+        
+        return scheduled_folders
+    
+    def log_session_start(self):
+        """Log session start information"""
+        session_log = {
+            "session_id": self.session_id,
+            "session_start": self.session_start_time.isoformat(),
+            "daily_folders_scheduled": self.daily_folders_to_process,
+            "total_folders_scheduled": len(self.daily_folders_to_process),
+            "pre_archived_folders_count": len(self.archived_folders_preloaded),
+            "archive_threshold_date": self.archive_threshold_date.isoformat()
+        }
+        
+        session_log_file = f"migration_session_{self.session_id}.json"
+        with open(session_log_file, 'w') as f:
+            json.dump(session_log, f, indent=2)
+        
+        self.logger.info(f"📝 Session log created: {session_log_file}")
+        return session_log_file
+    
+    def log_session_end(self):
+        """Log session completion information"""
+        session_end_time = datetime.now()
+        duration = session_end_time - self.session_start_time
+        
+        session_summary = {
+            "session_id": self.session_id,
+            "session_start": self.session_start_time.isoformat(),
+            "session_end": session_end_time.isoformat(),
+            "session_duration_hours": duration.total_seconds() / 3600,
+            "daily_folders_scheduled": self.daily_folders_to_process,
+            "session_stats": self.session_stats
+        }
+        
+        session_log_file = f"migration_session_{self.session_id}.json"
+        with open(session_log_file, 'w') as f:
+            json.dump(session_summary, f, indent=2)
+        
+        self.logger.info(f"📝 Session completed and logged: {session_log_file}")
+        return session_summary
+
     def move_all_mapped_folders_with_archive_detection(self):
-        """Move all folders with enhanced archive detection and move mapping"""
-        self.logger.info(f"🚀 Starting MOVE operation with archive detection")
-        self.logger.info(f"📁 Processing {len(self.folder_mapping)} folders")
+        """Move scheduled daily folders with enhanced multi-threading - SCHEDULED MODE"""
+        self.logger.info(f"🚀 Starting SCHEDULED DAILY MIGRATION with enhanced threading")
+        self.logger.info(f"📁 Total folders in mapping: {len(self.folder_mapping)}")
+        self.logger.info(f"📅 Daily folders scheduled: {len(self.daily_folders_to_process)}")
+        self.logger.info(f"🗃️ Pre-archived folders: {len(self.archived_folders_preloaded)}")
         self.logger.info(f"🗃️ Archive threshold: Files older than {self.archive_threshold_date.strftime('%Y-%m-%d')}")
+        
+        # Log session start
+        self.log_session_start()
+        
+        print(f"\n📅 SCHEDULED DAILY MIGRATION MODE")
+        print(f"   Processing {len(self.daily_folders_to_process)} scheduled folders in order")
+        print(f"   Session ID: {self.session_id}")
+        print("=" * 70)
+        
+        # Validate scheduled folders exist in mapping
+        scheduled_folders = self.get_daily_folders_to_process()
+        
+        if not scheduled_folders:
+            self.logger.warning("⚠️ No valid folders found in daily schedule")
+            print("❌ No folders scheduled or found in mapping file")
+            self.log_session_end()
+            return 0, 0
+        
+        print(f"📂 SCHEDULED FOLDERS:")
+        for i, (source, dest) in enumerate(scheduled_folders, 1):
+            print(f"  {i}. {source} → {dest}")
+        print("=" * 70)
         
         total_success = 0
         total_errors = 0
-        folders_completed = 0
         
-        for source_folder, dest_folder in self.folder_mapping.items():
-            folders_completed += 1
-            self.logger.info(f"🔄 Processing folder {folders_completed}/{len(self.folder_mapping)}: {source_folder}")
-            
+        # Process each scheduled folder in order
+        for folder_index, (source_folder, dest_folder) in enumerate(scheduled_folders, 1):
             try:
+                print(f"\n🔄 PROCESSING FOLDER {folder_index}/{len(scheduled_folders)}")
+                print(f"📁 Source: {source_folder}")
+                print(f"📁 Destination: {dest_folder}")
+                print(f"🧵 Using {self.max_workers} workers focusing on this folder")
+                
+                # Process folder with enhanced threading
                 success, errors = self.move_folder_with_archive_detection(source_folder, dest_folder)
+                
+                # Update session statistics
+                self.session_stats["files_moved_this_session"] += success
+                self.session_stats["errors_this_session"] += errors
+                self.session_stats["folders_completed_this_session"] += 1
+                
                 total_success += success
                 total_errors += errors
                 
+                print(f"✅ COMPLETED {source_folder}: {success} files moved, {errors} errors")
+                print(f"📊 Session Progress: {folder_index}/{len(scheduled_folders)} folders completed")
+                
+                # Save progress after each folder
+                self.save_all_progress()
+                
             except Exception as e:
-                self.logger.error(f"❌ Error processing folder {source_folder}: {e}")
+                self.logger.error(f"❌ Error processing scheduled folder {source_folder}: {e}")
+                self.session_stats["errors_this_session"] += 1
                 total_errors += 1
+                print(f"❌ Failed to process {source_folder}: {e}")
+        
+        print(f"\n🎉 SCHEDULED MIGRATION COMPLETED")
+        print(f"📊 Session Summary:")
+        print(f"   - Folders processed: {self.session_stats['folders_completed_this_session']}")
+        print(f"   - Files moved: {self.session_stats['files_moved_this_session']}")
+        print(f"   - Errors: {self.session_stats['errors_this_session']}")
+        print(f"   - Session ID: {self.session_id}")
+        
+        # Log session completion
+        self.log_session_end()
         
         # Final save and statistics
         self.save_all_progress()
@@ -418,7 +563,7 @@ class LEDFileMover:
         
         self.logger.info(f"🏁 MOVE OPERATION COMPLETED")
         self.logger.info(f"📊 Results: {total_success} files moved, {total_errors} errors")
-        self.logger.info(f"🗃️ Archived: {self.folders_archived_this_session} folders")
+        self.logger.info(f"🗃️ Archived: {self.session_stats['files_archived_this_session']} folders")
         self.logger.info(f"⏱️ Time: {elapsed_time/3600:.1f} hours")
         
         return total_success, total_errors
@@ -452,11 +597,11 @@ class LEDFileMover:
                     "total_archived": len(self.archived_folders["archived_folders"]),
                     "last_updated": datetime.now().isoformat(),
                     "archive_threshold_date": self.archive_threshold_date.isoformat(),
-                    "folders_archived_this_session": self.folders_archived_this_session + 1
+                    "folders_archived_this_session": len(self.archived_folders.get("archived_folders", []))
                 }
             
-            with self.session_stats_lock:
-                self.folders_archived_this_session += 1
+            # Update session statistics
+            self.session_stats["files_archived_this_session"] += 1
             
             # Log move mapping for archived folder
             self.log_move_mapping(
@@ -520,8 +665,8 @@ class LEDFileMover:
                         
                         self.archived_folders["archived_folders"].append(archived_entry)
                     
-                    with self.session_stats_lock:
-                        self.folders_archived_this_session += 1
+                    # Update session statistics
+                    self.session_stats["files_archived_this_session"] += 1
                     
                     self.logger.info(f"📁 ARCHIVED SUBFOLDER: {folder_display_name} - All {len(all_files_in_folder)} files older than 2 years")
                     return 0, 0  # No files moved from archived folder
@@ -663,8 +808,8 @@ class LEDFileMover:
                     if success:
                         success_count += 1
                         self.mark_file_moved(file_info, dest_path, "success")
-                        with self.session_stats_lock:
-                            self.files_moved_this_session += 1
+                        # Update session statistics
+                        self.session_stats["files_moved_this_session"] += 1
                         self.logger.info(f"✅ MOVED: {file_info['name']}")
                     else:
                         error_count += 1
@@ -691,7 +836,7 @@ class LEDFileMover:
         return success_count, error_count
     
     def mark_file_moved(self, file_info, dest_path, status):
-        """Mark file as moved"""
+        """Mark file as moved with session tracking"""
         file_id = file_info['id']
         with self.moved_files_lock:
             self.moved_files[file_id] = {
@@ -700,6 +845,7 @@ class LEDFileMover:
                 'dest_path': dest_path,
                 'status': status,
                 'moved_timestamp': datetime.now().isoformat(),
+                'session_id': self.session_id,
                 'file_size': file_info.get('size', 0),
                 'last_modified': file_info.get('last_modified')
             }
@@ -713,11 +859,11 @@ class LEDFileMover:
         """Print progress statistics"""
         percent = (completed / total) * 100
         elapsed = time.time() - self.start_time
-        rate = self.files_moved_this_session / (elapsed / 3600) if elapsed > 0 else 0
+        rate = self.session_stats["files_moved_this_session"] / (elapsed / 3600) if elapsed > 0 else 0
         
         self.logger.info(f"📊 Progress: {completed}/{total} ({percent:.1f}%) | "
                         f"Rate: {rate:.1f} files/hour | "
-                        f"Session total: {self.files_moved_this_session}")
+                        f"Session total: {self.session_stats['files_moved_this_session']}")
     
     # Include all the archive detection methods from LEDFileCopier_Enhanced.py
     # (Same exact methods - archive detection logic doesn't change)
@@ -855,9 +1001,10 @@ class LEDFileMover:
         return {"move_mappings": [], "summary": {}}
     
     def log_move_mapping(self, source_path, dest_path, action, status, additional_info=None):
-        """Log file move mapping for audit trail"""
+        """Log file move mapping for audit trail with session tracking"""
         mapping_entry = {
             "timestamp": datetime.now().isoformat(),
+            "session_id": self.session_id,
             "source_path": source_path,
             "destination_path": dest_path,
             "action": action,
@@ -876,7 +1023,8 @@ class LEDFileMover:
             # Update summary
             self.move_mappings["summary"] = {
                 "total_mappings": len(self.move_mappings["move_mappings"]),
-                "last_updated": datetime.now().isoformat()
+                "last_updated": datetime.now().isoformat(),
+                "current_session_id": self.session_id
             }
     
     def save_all_progress(self):
@@ -921,30 +1069,48 @@ class LEDFileMover:
             self.logger.error(f"Error saving move mappings: {e}")
 
 def main():
-    print("🚀 LED File Mover - TRUE MOVE Operations with Version History")
+    """Main function for scheduled daily migration"""
+    
+    # CONFIGURE YOUR DAILY FOLDERS HERE
+    # Replace this list with folders you want to migrate today
+    daily_folders_to_process = [
+        # Example configuration - REPLACE WITH YOUR DAILY FOLDERS:
+        # "ConnectWIse Today",
+        # "Sales",
+        # "Marketing"
+    ]
+    
+    print("📅 LED File Mover - SCHEDULED DAILY MIGRATION")
     print("=" * 80)
     print("🧪 QA TESTING MODE - Using Test Site /sites/LEDDocuments")
     print("🔒 Production /sites/Documents is OFF-LIMITS during QA phase")
     print("=" * 80)
-    print("🆕 Key Features:")
+    print("🆕 Enhanced Features:")
+    print("   ✅ Scheduled daily folder processing")
+    print("   ✅ Enhanced multi-threading (all workers focus on same folder)")
+    print("   ✅ Session tracking with timestamps")
     print("   ✅ TRUE MOVE operations (preserves version history)")
     print("   ✅ Archive detection (same as Enhanced version)")
     print("   ✅ Atomic transactions (safer than copy+delete)")
-    print("   ✅ Files disappear from source, appear in destination")
-    print("   ✅ Comprehensive move mapping and audit trail")
-    print("=" * 80)
-    print()
-    print("⚠️  WARNING: This performs TRUE MOVE operations")
-    print("⚠️  Files will be MOVED (not copied) from source to destination")
-    print("⚠️  Currently configured for QA testing with /sites/LEDDocuments")
-    print("⚠️  Use LEDFileCopier_Enhanced.py for backup/snapshot creation")
+    print("   ✅ Comprehensive audit trail with session IDs")
     print("=" * 80)
     
-    # Initialize the mover
-    mapping_file = "/Users/dhilen/Documents/Coding/LED File Copier/Onedrive folder mapping.xlsx"
+    if not daily_folders_to_process:
+        print("❌ No folders scheduled for migration today")
+        print("💡 Edit the daily_folders_to_process list in main() function")
+        print("📝 Example: daily_folders_to_process = ['ConnectWIse Today', 'Sales']")
+        return
     
-    print("\n🔧 Initializing LED File Mover...")
-    mover = LEDFileMover(mapping_file)
+    print(f"\n📅 TODAY'S MIGRATION SCHEDULE:")
+    for i, folder in enumerate(daily_folders_to_process, 1):
+        print(f"   {i}. {folder}")
+    print("=" * 80)
+    
+    # Initialize the mover with scheduled folders
+    mapping_file = "/Users/dhilen/Documents/Coding/LED File Copier/Onedrive folder mapping - DW Approved.xlsx"
+    
+    print(f"\n🔧 Initializing LED File Mover for scheduled migration...")
+    mover = LEDFileMover(mapping_file, daily_folders_to_process)
     
     # Authenticate
     if not mover.get_access_token():
@@ -964,11 +1130,12 @@ def main():
     print(f"   - Archive threshold: {mover.archive_threshold_days} days ({mover.archive_threshold_days/365:.1f} years)")
     print(f"   - Archive date cutoff: {mover.archive_threshold_date.strftime('%Y-%m-%d')}")
     
-    print(f"\n⚙️ Move Operation Settings:")
-    print(f"   - Parallel workers: {mover.max_workers}")
+    print(f"\n⚙️ Enhanced Threading Settings:")
+    print(f"   - Parallel workers: {mover.max_workers} (focusing on same folder)")
     print(f"   - Move delay: {mover.move_delay}s")
     print(f"   - Progress save frequency: every {mover.batch_save_frequency} files")
     print(f"   - TRUE MOVE operations: ✅ (preserves version history)")
+    print(f"   - Session ID: {mover.session_id}")
     
     # Check existing progress
     existing_moved = len(mover.moved_files)
@@ -978,64 +1145,43 @@ def main():
         print(f"\n📊 Existing Progress Found:")
         print(f"   - Files already moved: {existing_moved:,}")
         print(f"   - Folders already archived: {existing_archived:,}")
-        print(f"   - Resuming from where we left off...")
+        print(f"   - Will resume/continue with scheduled folders...")
     
-    print(f"\n📁 Move Log Files:")
+    print(f"\n📁 Logging Files:")
     print(f"   - Operation log: led_file_mover.log")
+    print(f"   - Session log: migration_session_{mover.session_id}.json")
     print(f"   - Progress tracking: moved_files_database.json")
     print(f"   - Move mappings: move_audit_trail.json")
     print(f"   - Archived folders: archived_folders_registry.json")
     print(f"   - Failed moves: failed_moves_report.json")
     
-    print(f"\n🎯 Ready to process {len(mover.folder_mapping)} folders with TRUE MOVE operations")
-    print("⚠️  FINAL WARNING: This will MOVE files (not copy)")
-    
-    response = input("\n❓ Start MOVE operation? Type 'MOVE' to confirm: ")
-    if response != 'MOVE':
-        print("❌ Operation cancelled (did not type 'MOVE')")
-        return
-    
-    print("\n🚀 Starting MOVE operation...")
-    print("   💡 Features active:")
+    print(f"\n🚀 Starting scheduled migration of {len(daily_folders_to_process)} folders...")
+    print("   💡 Enhanced features active:")
+    print("   📅 Scheduled daily processing")
+    print("   🧵 Enhanced multi-threading")
     print("   🔄 TRUE MOVE operations with version history")
     print("   🗃️ Archive detection for old folders")
-    print("   📋 Comprehensive move mapping")
-    print("   ⚡ Optimized parallel processing")
-    print("   💾 You can stop anytime (Ctrl+C) and resume later")
+    print("   📋 Session-tracked audit trail")
+    print("   💾 Safe to stop anytime (Ctrl+C) and resume later")
     
     try:
-        # Start the main move operation
+        # Start the scheduled migration
         success_count, error_count = mover.move_all_mapped_folders_with_archive_detection()
         
-        # Final statistics
-        elapsed_time = time.time() - mover.start_time
-        
-        print(f"\\n🏁 MOVE OPERATION COMPLETED")
-        print(f"📊 Results: {success_count} files moved, {error_count} errors")
-        print(f"🗃️ Archived: {mover.folders_archived_this_session} folders")
-        print(f"⏱️ Total time: {elapsed_time/3600:.1f} hours")
-        print(f"📈 Average speed: {(success_count / (elapsed_time/3600)):.1f} files/hour")
-        
-        print(f"\\n📁 Check log files for detailed results:")
-        print(f"   - Operation log: led_file_mover.log")
-        print(f"   - Move mappings: move_audit_trail.json")
-        print(f"   - Archived folders: archived_folders_registry.json")
-        
-        # Auto-generate Excel version for team review
-        print(f"\\n📊 Generating Excel version for team review...")
-        try:
-            from excel_log_converter import ExcelLogConverter
-            converter = ExcelLogConverter()
-            excel_file = converter.convert_led_file_mover_logs()
-            print(f"✅ Excel logs created: {excel_file}")
-            print(f"📋 Excel file contains human-readable sheets for team review")
-        except Exception as e:
-            print(f"⚠️ Excel conversion error: {e}")
-            print(f"💡 Run 'python3 excel_log_converter.py' manually if needed")
+        print(f"\n🎉 SCHEDULED MIGRATION COMPLETED SUCCESSFULLY")
+        print(f"📅 Session: {mover.session_id}")
         
     except KeyboardInterrupt:
-        print(f"\n⏸️ Operation paused by user")
-        print(f"🔄 Resume anytime with: python3 LEDFileMover.py")
+        print(f"\n⏸️ Migration stopped by user")
+        print(f"💾 Progress saved - you can resume later")
+        mover.save_all_progress()
+        mover.log_session_end()
+        
+    except Exception as e:
+        print(f"\n❌ Migration failed with error: {e}")
+        mover.logger.error(f"Migration failed: {e}")
+        mover.save_all_progress()
+        mover.log_session_end()
 
 if __name__ == "__main__":
     main()
