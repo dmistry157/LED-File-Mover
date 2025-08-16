@@ -40,8 +40,8 @@ DEST_SITE = "ledconnection2015.sharepoint.com"
 DEST_SITE_PATH = "/sites/Documents-Snapshot-20250806"
 DEST_FOLDER = ""
 
-# Enhanced multiprocess configuration
-NUM_WORKERS = 12  # Reduced from 15 for better API rate management
+# Enhanced multiprocess configuration - Optimized for D4ads_v5
+NUM_WORKERS = 24  # Increased for D4ads_v5 (4 vCPUs, 16GB RAM, 50Gbps network)
 BATCH_SIZE = 25   # Update inventory every 25 files instead of 50
 
 @dataclass
