@@ -50,8 +50,8 @@ class LEDMigrationPlanner:
         self.dest_drive_id = None
         
         # Archive detection (same as LEDFileMover)
-        self.archive_threshold_days = 730  # 2 years
-        self.archive_threshold_date = datetime.now() - timedelta(days=self.archive_threshold_days)
+        # Fixed archive threshold date: 7/30/2023
+        self.archive_threshold_date = datetime(2023, 7, 30)
         
         # Migration plan storage with thread safety - FILES ONLY
         self.migration_actions = []
@@ -100,7 +100,7 @@ class LEDMigrationPlanner:
                 
             df = pd.read_excel(self.mapping_file_path)
             for _, row in df.iterrows():
-                source_folder = row['Current Folder (LED Main - 2019)'].strip()
+                source_folder = row['Current Folder (LED Main)'].strip()
                 dest_folder = row['Destination'].strip()
                 self.folder_mapping[source_folder] = dest_folder
                 
@@ -288,103 +288,196 @@ class LEDMigrationPlanner:
         return self.generate_plan_json()
     
     def plan_folder_files_only(self, source_folder, dest_folder):
-        """Plan folder files only - no folder actions"""
+        """Plan folder files only using folder-level archiving logic like LEDFileMover"""
         source_path = f"{SOURCE_FOLDER}/{source_folder}" if SOURCE_FOLDER else source_folder
         
         self.logger.info(f"📄 Planning FILES ONLY for: {source_folder} -> {dest_folder}")
         self.logger.info(f"🔧 SPECIAL RULE: All files under 'Jobs' folder will be moved (never archived)")
         
-        # Get all files in folder recursively
-        all_files = self.get_files_in_folder_with_dates(source_path)
-        
-        for file_info in all_files:
-            # Check if file is under Jobs folder - if so, always move (never archive)
-            is_jobs_file = file_info['path'].startswith('LED Main - 2019/Jobs/')
+        # Use folder-level archiving logic - start recursive processing from root
+        self.plan_folder_recursively(source_path, dest_folder, source_folder, "")
+    
+    def plan_folder_recursively(self, current_folder_path, dest_base_folder, source_folder_name, relative_path):
+        """Recursively plan folder with folder-level archive detection (same logic as LEDFileMover)"""
+        try:
+            # Jobs folder special rule - always move everything under Jobs
+            is_jobs_folder = current_folder_path.startswith('LED Main - 2019/Jobs')
             
-            if is_jobs_file:
-                # ALWAYS MOVE files under Jobs folder regardless of age
-                relative_path = file_info['path'].replace(f"{SOURCE_FOLDER}/", "")
-                dest_file_path = f"{dest_folder}/{relative_path}"
+            if is_jobs_folder:
+                self.logger.info(f"🔧 JOBS FOLDER: {current_folder_path} - All files will be moved regardless of age")
+                # Get immediate files and process all as move
+                immediate_files, immediate_subfolders = self.get_immediate_folder_contents(current_folder_path)
                 
-                file_action = {
-                    "type": "file",
-                    "name": file_info['name'],
-                    "source_path": file_info['path'],
-                    "dest_path": dest_file_path,
-                    "action": "move",
-                    "archived": False,
-                    "file_size": file_info.get('size', 0),
-                    "last_modified": file_info.get('last_modified'),
-                    "file_id": file_info['id'],
-                    "parent_folder": source_folder,
-                    "is_old_file": False,
-                    "archive_reason": None,
-                    "special_rule": "jobs_folder_always_move"
-                }
+                if immediate_files:
+                    dest_path = f"{dest_base_folder}/{relative_path}" if relative_path else dest_base_folder
+                    self.plan_subfolder_files_as_move(immediate_files, dest_path, source_folder_name, "jobs_folder_always_move")
                 
-                with self.migration_actions_lock:
-                    self.migration_actions.append(file_action)
-                with self.plan_stats_lock:
-                    self.plan_stats["files_to_move"] += 1
-                    file_size = file_info.get('size', 0)
-                    self.plan_stats["total_file_size_bytes"] += file_size
-                    self.plan_stats["move_file_size_bytes"] += file_size
+                # Recursively process subfolders
+                for subfolder_name in immediate_subfolders:
+                    subfolder_relative_path = f"{relative_path}/{subfolder_name}" if relative_path else subfolder_name
+                    subfolder_full_path = f"{current_folder_path}/{subfolder_name}"
+                    self.plan_folder_recursively(subfolder_full_path, dest_base_folder, source_folder_name, subfolder_relative_path)
+                
+                return
+            
+            # STEP 1: Check if THIS folder (including all subfolders) should be archived
+            all_files_in_folder = self.get_files_in_folder_with_dates(current_folder_path)
+            
+            if all_files_in_folder:
+                is_this_folder_archived = self.check_if_all_files_archived(all_files_in_folder)
+                
+                if is_this_folder_archived:
+                    # This entire folder is archived - plan as archived
+                    folder_display_name = f"{source_folder_name}/{relative_path}" if relative_path else source_folder_name
+                    
+                    oldest_file = min(all_files_in_folder, key=lambda x: x.get('last_modified', ''))
+                    youngest_file = max(all_files_in_folder, key=lambda x: x.get('last_modified', ''))
+                    
+                    # Plan all files in this folder as archived
+                    for file_info in all_files_in_folder:
+                        file_action = {
+                            "type": "file",
+                            "name": file_info['name'],
+                            "source_path": file_info['path'],
+                            "dest_path": None,
+                            "action": "archive",
+                            "archived": True,
+                            "file_size": file_info.get('size', 0),
+                            "last_modified": file_info.get('last_modified'),
+                            "file_id": file_info['id'],
+                            "parent_folder": folder_display_name,
+                            "is_old_file": True,
+                            "archive_reason": f"folder_archived_all_files_old"
+                        }
+                        
+                        with self.migration_actions_lock:
+                            self.migration_actions.append(file_action)
+                        with self.plan_stats_lock:
+                            self.plan_stats["files_to_archive"] += 1
+                            file_size = file_info.get('size', 0)
+                            self.plan_stats["total_file_size_bytes"] += file_size
+                            self.plan_stats["archive_file_size_bytes"] += file_size
+                    
+                    self.logger.info(f"📁 ARCHIVED FOLDER: {folder_display_name} - All {len(all_files_in_folder)} files older than threshold")
+                    return  # Skip processing this archived folder
+            
+            # STEP 2: This folder is NOT archived, plan its contents
+            # Get immediate files and subfolders
+            immediate_files, immediate_subfolders = self.get_immediate_folder_contents(current_folder_path)
+            
+            # STEP 3: Plan immediate files in this folder as moves
+            if immediate_files:
+                dest_path = f"{dest_base_folder}/{relative_path}" if relative_path else dest_base_folder
+                self.plan_subfolder_files_as_move(immediate_files, dest_path, source_folder_name)
+            
+            # STEP 4: Recursively plan each subfolder
+            for subfolder_name in immediate_subfolders:
+                subfolder_relative_path = f"{relative_path}/{subfolder_name}" if relative_path else subfolder_name
+                subfolder_full_path = f"{current_folder_path}/{subfolder_name}"
+                self.plan_folder_recursively(subfolder_full_path, dest_base_folder, source_folder_name, subfolder_relative_path)
+                
+        except Exception as e:
+            self.logger.error(f"Error planning folder {current_folder_path}: {e}")
+    
+    def plan_subfolder_files_as_move(self, files, dest_path, source_folder_name, special_rule=None):
+        """Plan a list of files as move operations"""
+        for file_info in files:
+            relative_path = file_info['path'].replace(f"{SOURCE_FOLDER}/", "") if SOURCE_FOLDER else file_info['path']
+            dest_file_path = f"{dest_path}/{file_info['name']}"
+            
+            file_action = {
+                "type": "file",
+                "name": file_info['name'],
+                "source_path": file_info['path'],
+                "dest_path": dest_file_path,
+                "action": "move",
+                "archived": False,
+                "file_size": file_info.get('size', 0),
+                "last_modified": file_info.get('last_modified'),
+                "file_id": file_info['id'],
+                "parent_folder": source_folder_name,
+                "is_old_file": False,
+                "archive_reason": None
+            }
+            
+            if special_rule:
+                file_action["special_rule"] = special_rule
+            
+            with self.migration_actions_lock:
+                self.migration_actions.append(file_action)
+            with self.plan_stats_lock:
+                self.plan_stats["files_to_move"] += 1
+                file_size = file_info.get('size', 0)
+                self.plan_stats["total_file_size_bytes"] += file_size
+                self.plan_stats["move_file_size_bytes"] += file_size
+    
+    def check_if_all_files_archived(self, files):
+        """Check if all files in the list are archived (older than threshold) - from LEDFileMover"""
+        if not files:
+            return True  # Empty folder is considered archived
+        
+        recent_files = []
+        for file_info in files:
+            try:
+                last_modified_str = file_info.get('last_modified')
+                if last_modified_str:
+                    # Parse SharePoint date format
+                    last_modified = datetime.fromisoformat(last_modified_str.replace('Z', '+00:00'))
+                    # Convert to naive datetime for comparison
+                    last_modified_naive = last_modified.replace(tzinfo=None)
+                    
+                    if last_modified_naive > self.archive_threshold_date:
+                        recent_files.append(file_info)
+            except Exception as e:
+                self.logger.warning(f"Error parsing date for {file_info.get('name', 'unknown')}: {e}")
+        
+        # If no recent files, all are archived
+        return len(recent_files) == 0
+    
+    def get_immediate_folder_contents(self, folder_path):
+        """Get immediate files and subfolders (not recursive) for granular processing - from LEDFileMover"""
+        immediate_files = []
+        immediate_subfolders = []
+        
+        try:
+            # Encode folder path for URL
+            if folder_path:
+                encoded_path = quote(folder_path)
+                url = f"https://graph.microsoft.com/v1.0/drives/{self.source_drive_id}/root:/{encoded_path}:/children?$top=1000"
             else:
-                # For non-Jobs files, use normal archive detection
-                is_old = self.is_file_old(file_info)
+                url = f"https://graph.microsoft.com/v1.0/drives/{self.source_drive_id}/root/children?$top=1000"
+            
+            while url:
+                response = self.make_graph_request(url)
                 
-                if is_old:
-                    # Plan to archive file
-                    file_action = {
-                        "type": "file",
-                        "name": file_info['name'],
-                        "source_path": file_info['path'],
-                        "dest_path": None,
-                        "action": "archive",
-                        "archived": True,
-                        "file_size": file_info.get('size', 0),
-                        "last_modified": file_info.get('last_modified'),
-                        "file_id": file_info['id'],
-                        "parent_folder": source_folder,
-                        "is_old_file": True,
-                        "archive_reason": "file_older_than_2_years"
-                    }
-                    
-                    with self.migration_actions_lock:
-                        self.migration_actions.append(file_action)
-                    with self.plan_stats_lock:
-                        self.plan_stats["files_to_archive"] += 1
-                        file_size = file_info.get('size', 0)
-                        self.plan_stats["total_file_size_bytes"] += file_size
-                        self.plan_stats["archive_file_size_bytes"] += file_size
-                else:
-                    # Plan to move file
-                    # Calculate destination path based on source structure
-                    relative_path = file_info['path'].replace(f"{SOURCE_FOLDER}/", "")
-                    dest_file_path = f"{dest_folder}/{relative_path}"
-                    
-                    file_action = {
-                        "type": "file",
-                        "name": file_info['name'],
-                        "source_path": file_info['path'],
-                        "dest_path": dest_file_path,
-                        "action": "move",
-                        "archived": False,
-                        "file_size": file_info.get('size', 0),
-                        "last_modified": file_info.get('last_modified'),
-                        "file_id": file_info['id'],
-                        "parent_folder": source_folder,
-                        "is_old_file": False,
-                        "archive_reason": None
-                    }
-                    
-                    with self.migration_actions_lock:
-                        self.migration_actions.append(file_action)
-                    with self.plan_stats_lock:
-                        self.plan_stats["files_to_move"] += 1
-                        file_size = file_info.get('size', 0)
-                        self.plan_stats["total_file_size_bytes"] += file_size
-                        self.plan_stats["move_file_size_bytes"] += file_size
+                if not response or response.status_code != 200:
+                    break
+                
+                data = response.json()
+                items = data.get('value', [])
+                
+                for item in items:
+                    if 'file' in item:
+                        # It's a file
+                        file_info = {
+                            'id': item['id'],
+                            'name': item['name'],
+                            'path': f"{folder_path}/{item['name']}" if folder_path else item['name'],
+                            'size': item.get('size', 0),
+                            'last_modified': item.get('lastModifiedDateTime')
+                        }
+                        immediate_files.append(file_info)
+                    elif 'folder' in item:
+                        # It's a subfolder
+                        immediate_subfolders.append(item['name'])
+                
+                # Check for next page
+                url = data.get('@odata.nextLink')
+                
+        except Exception as e:
+            self.logger.error(f"Error getting immediate folder contents for {folder_path}: {e}")
+        
+        return immediate_files, immediate_subfolders
     
     def is_file_old(self, file_info):
         """Check if file is older than archive threshold"""
@@ -554,7 +647,7 @@ def main():
     
     # Initialize the planner with Excel mapping
     print("\n🔧 Initializing LED Migration Planner (FILES ONLY MODE)...")
-    mapping_file = "Onedrive folder mapping.xlsx"
+    mapping_file = "Onedrive folder mapping - DW Approved.xlsx"
     planner = LEDMigrationPlanner(mapping_file)
     
     # Authenticate
@@ -572,8 +665,8 @@ def main():
     print("✅ SharePoint drives initialized")
     
     print(f"\n🔍 Planning Settings:")
-    print(f"   - Archive threshold: {planner.archive_threshold_days} days ({planner.archive_threshold_days/365:.1f} years)")
     print(f"   - Archive date cutoff: {planner.archive_threshold_date.strftime('%Y-%m-%d')}")
+    print(f"   - Files newer than 7/30/2023 will be moved, older files archived")
     print(f"   - Folder mappings: {len(planner.folder_mapping)}")
     print(f"   - Workers: {planner.max_workers} (optimized for D4ads_v5)")
     
